@@ -99,7 +99,7 @@ export default function CanalDigitalIndex({ productos, confirmacion }: Props) {
             <DemoBanner />
             <header className="border-b bg-[#002A8D] text-white">
                 <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-                    <div className="flex items-center gap-2">
+                    <Link href="/" className="flex items-center gap-2 hover:opacity-90">
                         <Landmark className="size-5 text-[#FF7800]" />
                         <div>
                             <div className="text-sm font-bold tracking-tight">
@@ -109,7 +109,7 @@ export default function CanalDigitalIndex({ productos, confirmacion }: Props) {
                                 Simulador académico (Web / App Móvil)
                             </div>
                         </div>
-                    </div>
+                    </Link>
                     <Button
                         variant="secondary"
                         size="sm"

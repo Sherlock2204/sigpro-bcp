@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -25,10 +25,10 @@ export default function Login({
 }: Props) {
     return (
         <AuthLayout
-            title="Log in to your account"
-            description="Enter your email and password below to log in"
+            title="Iniciar sesión"
+            description="Ingresa tu correo institucional y contraseña para acceder a SIGPRO-BCP"
         >
-            <Head title="Log in" />
+            <Head title="Iniciar sesión — SIGPRO-BCP" />
 
             <Form
                 {...store.form()}
@@ -39,7 +39,9 @@ export default function Login({
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    Correo electrónico
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -48,21 +50,21 @@ export default function Login({
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="email"
-                                    placeholder="email@example.com"
+                                    placeholder="supervisor@sigpro-bcp.test"
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
+                                    <Label htmlFor="password">Contraseña</Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Forgot password?
+                                            ¿Olvidaste tu contraseña?
                                         </TextLink>
                                     )}
                                 </div>
@@ -72,7 +74,7 @@ export default function Login({
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Password"
+                                    placeholder="Contraseña"
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -83,29 +85,41 @@ export default function Login({
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">Remember me</Label>
+                                <Label htmlFor="remember">
+                                    Mantener sesión iniciada
+                                </Label>
                             </div>
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                className="mt-4 w-full bg-[#002A8D] text-white hover:bg-[#001f6b]"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Log in
+                                Iniciar sesión
                             </Button>
                         </div>
 
                         {canRegister && (
                             <div className="text-center text-sm text-muted-foreground">
-                                Don't have an account?{' '}
+                                ¿No tienes cuenta?{' '}
                                 <TextLink href={register()} tabIndex={5}>
-                                    Sign up
+                                    Solicitar registro
                                 </TextLink>
                             </div>
                         )}
+
+                        <div className="border-t pt-4 text-center text-xs text-muted-foreground">
+                            ¿Buscas simular un crédito como cliente?{' '}
+                            <Link
+                                href="/canal-digital"
+                                className="font-medium text-[#002A8D] underline underline-offset-4 hover:text-[#FF7800] dark:text-blue-400"
+                            >
+                                Abrir Canal Digital
+                            </Link>
+                        </div>
                     </>
                 )}
             </Form>
