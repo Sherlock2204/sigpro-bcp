@@ -6,11 +6,14 @@ import {
     CheckCircle2,
     Download,
     FileUp,
+    Scale,
     Send,
     UserCheck,
     XCircle,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { DictamenMotor } from '@/components/dictamen-motor';
+import type { EvaluacionMotorData } from '@/components/dictamen-motor';
 import {
     EstadoActividadBadge,
     EstadoSolicitudBadge,
@@ -119,6 +122,7 @@ type SolicitudDetalle = {
         comentario: string;
         created_at: string;
     }[];
+    ultima_evaluacion_motor: EvaluacionMotorData | null;
     historial: HistorialItem[];
 };
 
@@ -197,19 +201,32 @@ export default function SolicitudShow({
                             Volver a solicitudes
                         </Link>
                     </Button>
-                    {acciones.puede_enviar && (
-                        <Button
-                            onClick={() =>
-                                router.post(
-                                    `/solicitudes/${solicitud.id}/enviar`,
-                                )
-                            }
-                            className="bg-[#002A8D] hover:bg-[#001f6b]"
-                        >
-                            <Send className="mr-1.5 size-4" />
-                            Enviar a evaluación
-                        </Button>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                        {acciones.puede_enviar && (
+                            <Button
+                                onClick={() =>
+                                    router.post(
+                                        `/solicitudes/${solicitud.id}/enviar`,
+                                    )
+                                }
+                                className="bg-[#002A8D] hover:bg-[#001f6b]"
+                            >
+                                <Send className="mr-1.5 size-4" />
+                                Evaluar con motor de reglas
+                            </Button>
+                        )}
+                        {acciones.puede_decidir && (
+                            <Button
+                                asChild
+                                className="bg-[#FF7800] text-white hover:bg-[#e56c00]"
+                            >
+                                <Link href={`/aprobaciones/${solicitud.id}`}>
+                                    <Scale className="mr-1.5 size-4" />
+                                    Ir a dictaminar
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {flash?.success && (
@@ -551,6 +568,10 @@ export default function SolicitudShow({
                         <TabsTrigger value="historial">
                             Línea de tiempo ({solicitud.historial.length})
                         </TabsTrigger>
+                        <TabsTrigger value="motor">
+                            Motor BRMS y decisiones (
+                            {solicitud.aprobaciones.length})
+                        </TabsTrigger>
                         <TabsTrigger value="actividades">
                             Actividades ({solicitud.actividades.length})
                         </TabsTrigger>
@@ -561,6 +582,51 @@ export default function SolicitudShow({
 
                     <TabsContent value="historial" className="mt-4">
                         <TimelineHistorial items={solicitud.historial} />
+                    </TabsContent>
+
+                    <TabsContent value="motor" className="mt-4 space-y-4">
+                        <DictamenMotor
+                            evaluacion={solicitud.ultima_evaluacion_motor}
+                        />
+                        {solicitud.aprobaciones.length > 0 && (
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-base">
+                                        Registro de decisiones (aprobaciones)
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-2.5 text-sm">
+                                    {solicitud.aprobaciones.map((ap) => (
+                                        <div
+                                            key={ap.id}
+                                            className="rounded-md border p-3"
+                                        >
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <Badge variant="secondary">
+                                                        {ap.decision_label}
+                                                    </Badge>
+                                                    <Badge variant="outline">
+                                                        {ap.origen === 'motor'
+                                                            ? 'Motor BRMS'
+                                                            : 'Manual'}
+                                                    </Badge>
+                                                    <span className="font-medium">
+                                                        {ap.usuario}
+                                                    </span>
+                                                </div>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {ap.created_at}
+                                                </span>
+                                            </div>
+                                            <p className="mt-1.5 text-muted-foreground">
+                                                {ap.comentario}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </CardContent>
+                            </Card>
+                        )}
                     </TabsContent>
 
                     <TabsContent value="actividades" className="mt-4 space-y-2">

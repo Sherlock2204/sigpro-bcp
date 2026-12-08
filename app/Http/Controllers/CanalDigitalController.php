@@ -65,11 +65,9 @@ class CanalDigitalController extends Controller
             ip: $request->ip(),
         );
 
-        $solicitud = $this->solicitudService->enviarAEvaluacion(
+        $solicitud = $this->solicitudService->procesarConMotor(
             $solicitud,
             actor: null,
-            requiereSenior: (float) $solicitud->monto > 20000,
-            comentario: 'Envío automático tras ingreso por canal digital.',
             ip: $request->ip(),
         );
 
@@ -80,6 +78,8 @@ class CanalDigitalController extends Controller
             'canal' => $solicitud->canal->label(),
             'monto' => (float) $solicitud->monto,
             'cuota_estimada' => (float) $solicitud->cuota_estimada,
+            'aprobacion_automatica' => (bool) $solicitud->aprobacion_automatica,
+            'resultado_motor_label' => $solicitud->resultado_motor?->label(),
             'fecha_limite' => $solicitud->fecha_limite?->format('d/m/Y H:i'),
         ]);
     }

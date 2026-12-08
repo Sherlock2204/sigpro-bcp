@@ -6,6 +6,8 @@ import {
     FileStack,
     GitBranch,
     LayoutGrid,
+    Scale,
+    Sliders,
     Smartphone,
     Users,
 } from 'lucide-react';
@@ -30,6 +32,7 @@ export function AppSidebar() {
     const { can, canAny, roles } = usePermissions();
     const { contadores } = usePage().props;
     const vencidas = contadores?.actividades_vencidas ?? 0;
+    const pendientesAprob = contadores?.aprobaciones_pendientes ?? 0;
 
     const mainNavItems: NavItem[] = [
         {
@@ -37,6 +40,18 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        ...(can('aprobaciones.decidir')
+            ? [
+                  {
+                      title:
+                          pendientesAprob > 0
+                              ? `Aprobaciones (${pendientesAprob})`
+                              : 'Aprobaciones',
+                      href: '/aprobaciones',
+                      icon: Scale,
+                  },
+              ]
+            : []),
         ...(canAny([
             'solicitudes.ver_todas',
             'solicitudes.ver_agencia',
@@ -86,6 +101,15 @@ export function AppSidebar() {
                       title: 'Clientes (MDM)',
                       href: '/clientes',
                       icon: ContactRound,
+                  },
+              ]
+            : []),
+        ...(can('reglas.gestionar')
+            ? [
+                  {
+                      title: 'Motor de reglas',
+                      href: '/reglas',
+                      icon: Sliders,
                   },
               ]
             : []),

@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\ActividadController;
+use App\Http\Controllers\AprobacionController;
 use App\Http\Controllers\CanalDigitalController;
 use App\Http\Controllers\CategoriaProcesoController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DocumentoSolicitudController;
 use App\Http\Controllers\ProcesoController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ReglaEvaluacionController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -78,6 +80,18 @@ Route::middleware(['auth', 'verified', 'activo'])->group(function () {
     Route::patch('actividades/{actividad}/iniciar', [ActividadController::class, 'iniciar'])->name('actividades.iniciar');
     Route::patch('actividades/{actividad}/completar', [ActividadController::class, 'completar'])->name('actividades.completar');
     Route::patch('actividades/{actividad}/reasignar', [ActividadController::class, 'reasignar'])->name('actividades.reasignar');
+
+    // Módulo 5: Aprobaciones y Motor de Reglas
+    Route::get('aprobaciones', [AprobacionController::class, 'index'])->name('aprobaciones.index');
+    Route::get('aprobaciones/{solicitud}', [AprobacionController::class, 'show'])->name('aprobaciones.show');
+    Route::post('aprobaciones/{solicitud}/decidir', [AprobacionController::class, 'decidir'])->name('aprobaciones.decidir');
+
+    Route::get('reglas', [ReglaEvaluacionController::class, 'index'])->name('reglas.index');
+    Route::post('reglas', [ReglaEvaluacionController::class, 'store'])->name('reglas.store');
+    Route::post('reglas/probar', [ReglaEvaluacionController::class, 'probar'])->name('reglas.probar');
+    Route::put('reglas/{grupo}', [ReglaEvaluacionController::class, 'update'])->name('reglas.update');
+    Route::patch('reglas/{grupo}/toggle', [ReglaEvaluacionController::class, 'toggle'])->name('reglas.toggle');
+    Route::delete('reglas/{grupo}', [ReglaEvaluacionController::class, 'destroy'])->name('reglas.destroy');
 });
 
 require __DIR__.'/settings.php';

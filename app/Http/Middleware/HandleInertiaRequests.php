@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\EstadoSolicitud;
 use App\Models\Actividad;
+use App\Models\Solicitud;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -67,7 +69,13 @@ class HandleInertiaRequests extends Middleware
                 'actividades_vencidas' => $user->can('actividades.gestionar_todas')
                     ? Actividad::vencidas()->count()
                     : Actividad::asignadasA($user->id)->vencidas()->count(),
-            ] : ['actividades_vencidas' => 0],
+                'aprobaciones_pendientes' => $user->can('aprobaciones.decidir')
+                    ? Solicitud::query()
+                        ->whereIn('estado', [EstadoSolicitud::EnEvaluacion->value, EstadoSolicitud::Subsanada->value])
+                        ->when(! $user->can('solicitudes.ver_todas'), fn ($q) => $q->where('analista_id', $user->id))
+                        ->count()
+                    : 0,
+            ] : ['actividades_vencidas' => 0, 'aprobaciones_pendientes' => 0],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

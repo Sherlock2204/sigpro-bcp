@@ -173,12 +173,10 @@ class SolicitudController extends Controller
         );
 
         if ($request->boolean('enviar_ahora', true)) {
-            $solicitud = $this->solicitudService->enviarAEvaluacion(
+            $solicitud = $this->solicitudService->procesarConMotor(
                 $solicitud,
                 $request->user(),
-                requiereSenior: (float) $solicitud->monto > 20000,
-                comentario: 'Solicitud enviada a evaluación al registrarse.',
-                ip: $request->ip(),
+                $request->ip(),
             );
         }
 
@@ -329,17 +327,16 @@ class SolicitudController extends Controller
         Gate::authorize('create', Solicitud::class);
 
         try {
-            $this->solicitudService->enviarAEvaluacion(
+            $this->solicitudService->procesarConMotor(
                 $solicitud,
                 $request->user(),
-                requiereSenior: (float) $solicitud->monto > 20000,
-                ip: $request->ip(),
+                $request->ip(),
             );
         } catch (TransicionInvalidaException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Solicitud enviada a evaluación.');
+        return back()->with('success', 'Solicitud evaluada por el motor de reglas.');
     }
 
     public function subsanar(SubsanarSolicitudRequest $request, Solicitud $solicitud): RedirectResponse

@@ -87,6 +87,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ProcesosSeeder::class,
+            ReglasSeeder::class,
             LineasBaseSeeder::class,
         ]);
     }

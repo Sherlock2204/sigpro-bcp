@@ -48,6 +48,8 @@ type Confirmacion = {
     canal: string;
     monto: number;
     cuota_estimada: number;
+    aprobacion_automatica?: boolean;
+    resultado_motor_label?: string | null;
     fecha_limite: string | null;
 };
 
@@ -143,6 +145,11 @@ export default function CanalDigitalIndex({ productos, confirmacion }: Props) {
                                     estado={confirmacion.estado}
                                     label={confirmacion.estado_label}
                                 />
+                                {confirmacion.aprobacion_automatica && (
+                                    <Badge className="bg-emerald-600 text-white">
+                                        Aprobación automática (Motor BRMS)
+                                    </Badge>
+                                )}
                             </div>
                             <div className="text-xs text-muted-foreground">
                                 Monto: S/{' '}

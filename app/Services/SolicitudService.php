@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Enums\Canal;
+use App\Enums\DecisionAprobacion;
 use App\Enums\EstadoActividad;
 use App\Enums\EstadoSolicitud;
+use App\Enums\ResultadoMotor;
 use App\Enums\TipoActividad;
 use App\Exceptions\TransicionInvalidaException;
 use App\Models\Actividad;
+use App\Models\Aprobacion;
 use App\Models\Cliente;
 use App\Models\DocumentoSolicitud;
 use App\Models\PasoProceso;
@@ -26,6 +29,7 @@ class SolicitudService
         private readonly CodigoSolicitudService $codigoService,
         private readonly ConsultaRiesgoService $riesgoService,
         private readonly AsignacionService $asignacionService,
+        private readonly MotorReglasService $motorReglasService,
     ) {}
 
     /**
@@ -161,6 +165,91 @@ class SolicitudService
     }
 
     /**
+     * Evalúa una solicitud Registrada mediante el Motor de Reglas (BRMS) y aplica el enrutamiento automático.
+     */
+    public function procesarConMotor(
+        Solicitud $solicitud,
+        ?User $actor = null,
+        ?string $ip = null,
+    ): Solicitud {
+        return DB::transaction(function () use ($solicitud, $actor, $ip): Solicitud {
+            /** @var Solicitud $locked */
+            $locked = Solicitud::whereKey($solicitud->id)->lockForUpdate()->firstOrFail();
+
+            $evaluacion = $this->motorReglasService->evaluar($locked);
+            $resultado = $evaluacion->resultado;
+            $ganadora = $evaluacion->reglas_disparadas['ganadora'] ?? null;
+            $etiquetaRegla = $ganadora
+                ? "{$ganadora['grupo']} ({$ganadora['nombre']})"
+                : 'Regla por defecto';
+
+            $locked->resultado_motor = $resultado;
+            $locked->save();
+
+            if ($resultado === ResultadoMotor::Observar) {
+                return $this->cambiarEstado(
+                    $locked,
+                    EstadoSolicitud::Observada,
+                    null,
+                    "Observada automáticamente por motor de reglas — {$etiquetaRegla}.",
+                    ['evaluacion_motor_id' => $evaluacion->id, 'resultado_motor' => $resultado->value],
+                    $ip,
+                );
+            }
+
+            if ($resultado === ResultadoMotor::AprobacionAutomatica) {
+                $locked->aprobacion_automatica = true;
+                $locked->requiere_senior = false;
+                $locked->save();
+
+                $enEval = $this->cambiarEstado(
+                    $locked,
+                    EstadoSolicitud::EnEvaluacion,
+                    null,
+                    "Evaluación iniciada por motor de reglas — {$etiquetaRegla}.",
+                    ['evaluacion_motor_id' => $evaluacion->id, 'resultado_motor' => $resultado->value],
+                    $ip,
+                );
+
+                $comentarioAuto = "Aprobación automática otorgada por motor de reglas — {$etiquetaRegla}.";
+
+                $aprobada = $this->cambiarEstado(
+                    $enEval,
+                    EstadoSolicitud::Aprobada,
+                    null,
+                    $comentarioAuto,
+                    ['evaluacion_motor_id' => $evaluacion->id, 'aprobacion_automatica' => true],
+                    $ip,
+                );
+
+                Aprobacion::create([
+                    'solicitud_id' => $aprobada->id,
+                    'usuario_id' => null,
+                    'origen' => 'motor',
+                    'decision' => DecisionAprobacion::Aprobar,
+                    'comentario' => $comentarioAuto,
+                    'evaluacion_motor_id' => $evaluacion->id,
+                    'created_at' => now(),
+                ]);
+
+                return $aprobada->fresh(['aprobaciones', 'evaluacionesMotor', 'actividades', 'historial']);
+            }
+
+            $requiereSenior = $resultado === ResultadoMotor::DerivarSenior;
+
+            return $this->enviarAEvaluacion(
+                $locked,
+                $actor,
+                requiereSenior: $requiereSenior,
+                comentario: $requiereSenior
+                    ? "Derivada a analista senior por motor de reglas — {$etiquetaRegla}."
+                    : "Enviada a evaluación manual — {$etiquetaRegla}.",
+                ip: $ip,
+            );
+        });
+    }
+
+    /**
      * Envía una solicitud Registrada a evaluación y asigna un analista por menor carga.
      */
     public function enviarAEvaluacion(
@@ -219,20 +308,36 @@ class SolicitudService
                 $locked->update(['documentos_completos' => true]);
             }
 
-            if ($locked->analista_id === null) {
+            $locked->refresh();
+
+            // Reevaluar contexto con el motor para determinar si corresponde derivar a analista senior
+            $evaluacion = $this->motorReglasService->evaluar($locked);
+            $requiereSenior = $locked->requiere_senior
+                || $evaluacion->resultado === ResultadoMotor::DerivarSenior;
+
+            $locked->resultado_motor = $evaluacion->resultado;
+            $locked->requiere_senior = $requiereSenior;
+
+            if ($locked->analista_id === null || ($requiereSenior && ! $locked->analista?->can('aprobaciones.monto_alto'))) {
                 $analista = $this->asignacionService->asignarAnalista(
-                    (bool) $locked->requiere_senior,
+                    $requiereSenior,
                     $locked->registrado_por,
                 );
-                $locked->update(['analista_id' => $analista?->id]);
+                $locked->analista_id = $analista?->id;
             }
+
+            $locked->save();
 
             return $this->cambiarEstado(
                 $locked,
                 EstadoSolicitud::Subsanada,
                 $actor,
                 $comentario,
-                ['documentos_completos' => (bool) $locked->fresh()->documentos_completos],
+                [
+                    'documentos_completos' => (bool) $locked->documentos_completos,
+                    'requiere_senior' => $requiereSenior,
+                    'evaluacion_motor_id' => $evaluacion->id,
+                ],
                 $ip,
             );
         });

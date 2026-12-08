@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             };
             contadores?: {
                 actividades_vencidas: number;
+                aprobaciones_pendientes?: number;
             };
             sidebarOpen: boolean;
             [key: string]: unknown;
