@@ -8,6 +8,10 @@ declare module '@inertiajs/core' {
             demo: {
                 activo: boolean;
             };
+            flash?: {
+                success?: string | null;
+                error?: string | null;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };
