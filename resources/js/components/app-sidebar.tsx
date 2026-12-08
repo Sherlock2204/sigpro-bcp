@@ -1,12 +1,16 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
+    CheckSquare,
     ContactRound,
     CreditCard,
+    FileStack,
     GitBranch,
     LayoutGrid,
+    Smartphone,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -24,6 +28,8 @@ import type { NavItem } from '@/types';
 
 export function AppSidebar() {
     const { can, canAny, roles } = usePermissions();
+    const { contadores } = usePage().props;
+    const vencidas = contadores?.actividades_vencidas ?? 0;
 
     const mainNavItems: NavItem[] = [
         {
@@ -31,6 +37,35 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        ...(canAny([
+            'solicitudes.ver_todas',
+            'solicitudes.ver_agencia',
+            'solicitudes.ver_asignadas',
+        ])
+            ? [
+                  {
+                      title: 'Solicitudes',
+                      href: '/solicitudes',
+                      icon: FileStack,
+                  },
+              ]
+            : []),
+        ...(canAny([
+            'actividades.gestionar_propias',
+            'actividades.gestionar_todas',
+            'solicitudes.ver_todas',
+        ])
+            ? [
+                  {
+                      title:
+                          vencidas > 0
+                              ? `Actividades (${vencidas} venc.)`
+                              : 'Actividades',
+                      href: '/actividades',
+                      icon: CheckSquare,
+                  },
+              ]
+            : []),
         ...(can('procesos.ver')
             ? [
                   {
@@ -74,6 +109,14 @@ export function AppSidebar() {
             : []),
     ];
 
+    const footerNavItems: NavItem[] = [
+        {
+            title: 'Simulador canal digital',
+            href: '/canal-digital',
+            icon: Smartphone,
+        },
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -93,6 +136,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
+                <NavFooter items={footerNavItems} className="mt-auto" />
                 {roles.length > 0 && (
                     <div className="px-2 pb-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                         Rol:{' '}

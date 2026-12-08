@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Actividad;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -62,6 +63,11 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'contadores' => fn () => $user ? [
+                'actividades_vencidas' => $user->can('actividades.gestionar_todas')
+                    ? Actividad::vencidas()->count()
+                    : Actividad::asignadasA($user->id)->vencidas()->count(),
+            ] : ['actividades_vencidas' => 0],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

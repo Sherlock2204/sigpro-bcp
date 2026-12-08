@@ -12,6 +12,9 @@ declare module '@inertiajs/core' {
                 success?: string | null;
                 error?: string | null;
             };
+            contadores?: {
+                actividades_vencidas: number;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

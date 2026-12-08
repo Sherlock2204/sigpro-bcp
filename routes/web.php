@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\ActividadController;
+use App\Http\Controllers\CanalDigitalController;
 use App\Http\Controllers\CategoriaProcesoController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\DocumentoSolicitudController;
 use App\Http\Controllers\ProcesoController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -11,6 +15,12 @@ use Laravel\Fortify\Features;
 Route::inertia('/', 'welcome', [
     'canRegister' => Features::enabled(Features::registration()),
 ])->name('home');
+
+// Simulador público de canal digital (web / app móvil)
+Route::get('canal-digital', [CanalDigitalController::class, 'index'])->name('canal-digital.index');
+Route::post('canal-digital', [CanalDigitalController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('canal-digital.store');
 
 Route::middleware(['auth', 'verified', 'activo'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
@@ -46,6 +56,28 @@ Route::middleware(['auth', 'verified', 'activo'])->group(function () {
     // Maestro Único de Clientes (MDM)
     Route::get('clientes/buscar', [ClienteController::class, 'buscar'])->name('clientes.buscar');
     Route::resource('clientes', ClienteController::class)->except(['show', 'destroy']);
+
+    // Módulo 4: Solicitudes y Documentos
+    Route::get('solicitudes', [SolicitudController::class, 'index'])->name('solicitudes.index');
+    Route::get('solicitudes/create', [SolicitudController::class, 'create'])->name('solicitudes.create');
+    Route::post('solicitudes', [SolicitudController::class, 'store'])->name('solicitudes.store');
+    Route::get('solicitudes/{solicitud}', [SolicitudController::class, 'show'])->name('solicitudes.show');
+    Route::post('solicitudes/{solicitud}/enviar', [SolicitudController::class, 'enviar'])->name('solicitudes.enviar');
+    Route::post('solicitudes/{solicitud}/subsanar', [SolicitudController::class, 'subsanar'])->name('solicitudes.subsanar');
+    Route::post('solicitudes/{solicitud}/desembolsar', [SolicitudController::class, 'desembolsar'])->name('solicitudes.desembolsar');
+    Route::patch('solicitudes/{solicitud}/reasignar', [SolicitudController::class, 'reasignar'])->name('solicitudes.reasignar');
+
+    Route::post('solicitudes/{solicitud}/documentos', [DocumentoSolicitudController::class, 'store'])
+        ->name('solicitudes.documentos.store');
+    Route::get('solicitudes/{solicitud}/documentos/{documento}', [DocumentoSolicitudController::class, 'descargar'])
+        ->name('solicitudes.documentos.descargar');
+
+    // Módulo 3: Actividades
+    Route::get('actividades', [ActividadController::class, 'index'])->name('actividades.index');
+    Route::post('actividades', [ActividadController::class, 'store'])->name('actividades.store');
+    Route::patch('actividades/{actividad}/iniciar', [ActividadController::class, 'iniciar'])->name('actividades.iniciar');
+    Route::patch('actividades/{actividad}/completar', [ActividadController::class, 'completar'])->name('actividades.completar');
+    Route::patch('actividades/{actividad}/reasignar', [ActividadController::class, 'reasignar'])->name('actividades.reasignar');
 });
 
 require __DIR__.'/settings.php';
