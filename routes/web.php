@@ -8,9 +8,11 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DocumentoSolicitudController;
 use App\Http\Controllers\IndicadorController;
 use App\Http\Controllers\LineaBaseController;
+use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ProcesoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ReglaEvaluacionController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -27,7 +29,7 @@ Route::post('canal-digital', [CanalDigitalController::class, 'store'])
     ->name('canal-digital.store');
 
 Route::middleware(['auth', 'verified', 'activo'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', PanelController::class)->name('dashboard');
 
     // Módulo 1: Usuarios
     Route::resource('usuarios', UsuarioController::class)->except(['show', 'destroy']);
@@ -99,6 +101,11 @@ Route::middleware(['auth', 'verified', 'activo'])->group(function () {
     Route::get('indicadores', [IndicadorController::class, 'index'])->name('indicadores.index');
     Route::post('indicadores/recalcular', [IndicadorController::class, 'recalcular'])->name('indicadores.recalcular');
     Route::put('lineas-base/{lineaBase}', [LineaBaseController::class, 'update'])->name('lineas-base.update');
+
+    // Módulo 7: Reportes (vista previa, PDF y Excel)
+    Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
+    Route::get('reportes/pdf', [ReporteController::class, 'pdf'])->name('reportes.pdf');
+    Route::get('reportes/excel', [ReporteController::class, 'excel'])->name('reportes.excel');
 });
 
 require __DIR__.'/settings.php';

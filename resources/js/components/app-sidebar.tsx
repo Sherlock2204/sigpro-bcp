@@ -4,6 +4,7 @@ import {
     CheckSquare,
     ContactRound,
     CreditCard,
+    FileSpreadsheet,
     FileStack,
     GitBranch,
     LayoutGrid,
@@ -97,6 +98,15 @@ export function AppSidebar() {
                       title: 'Indicadores',
                       href: '/indicadores',
                       icon: BarChart3,
+                  },
+              ]
+            : []),
+        ...(can('reportes.generar')
+            ? [
+                  {
+                      title: 'Reportes',
+                      href: '/reportes',
+                      icon: FileSpreadsheet,
                   },
               ]
             : []),
