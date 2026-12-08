@@ -1,5 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, Users } from 'lucide-react';
+import {
+    ContactRound,
+    CreditCard,
+    GitBranch,
+    LayoutGrid,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -17,7 +23,7 @@ import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { can, roles } = usePermissions();
+    const { can, canAny, roles } = usePermissions();
 
     const mainNavItems: NavItem[] = [
         {
@@ -25,6 +31,38 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        ...(can('procesos.ver')
+            ? [
+                  {
+                      title: 'Procesos',
+                      href: '/procesos',
+                      icon: GitBranch,
+                  },
+              ]
+            : []),
+        ...(canAny([
+            'solicitudes.crear',
+            'solicitudes.ver_agencia',
+            'solicitudes.ver_asignadas',
+            'solicitudes.ver_todas',
+        ])
+            ? [
+                  {
+                      title: 'Clientes (MDM)',
+                      href: '/clientes',
+                      icon: ContactRound,
+                  },
+              ]
+            : []),
+        ...(can('productos.gestionar')
+            ? [
+                  {
+                      title: 'Productos',
+                      href: '/productos',
+                      icon: CreditCard,
+                  },
+              ]
+            : []),
         ...(can('usuarios.gestionar')
             ? [
                   {
@@ -57,7 +95,10 @@ export function AppSidebar() {
             <SidebarFooter>
                 {roles.length > 0 && (
                     <div className="px-2 pb-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-                        Rol: <span className="font-medium text-foreground">{roles[0]}</span>
+                        Rol:{' '}
+                        <span className="font-medium text-foreground">
+                            {roles[0]}
+                        </span>
                     </div>
                 )}
                 <NavUser />

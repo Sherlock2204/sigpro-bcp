@@ -3,14 +3,18 @@
 namespace App\Providers;
 
 use App\Models\Actividad;
+use App\Models\Cliente;
 use App\Models\LineaBase;
 use App\Models\Proceso;
+use App\Models\Producto;
 use App\Models\ReglaEvaluacion;
 use App\Models\Solicitud;
 use App\Models\User;
 use App\Policies\ActividadPolicy;
+use App\Policies\ClientePolicy;
 use App\Policies\LineaBasePolicy;
 use App\Policies\ProcesoPolicy;
+use App\Policies\ProductoPolicy;
 use App\Policies\ReglaEvaluacionPolicy;
 use App\Policies\SolicitudPolicy;
 use App\Policies\UsuarioPolicy;
@@ -73,6 +77,8 @@ class AppServiceProvider extends ServiceProvider
     protected function registerPolicies(): void
     {
         Gate::policy(User::class, UsuarioPolicy::class);
+        Gate::policy(Cliente::class, ClientePolicy::class);
+        Gate::policy(Producto::class, ProductoPolicy::class);
         Gate::policy(Proceso::class, ProcesoPolicy::class);
         Gate::policy(Solicitud::class, SolicitudPolicy::class);
         Gate::policy(Actividad::class, ActividadPolicy::class);

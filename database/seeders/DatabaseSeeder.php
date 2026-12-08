@@ -84,5 +84,10 @@ class DatabaseSeeder extends Seeder
                 $user->revokePermissionTo('aprobaciones.monto_alto');
             }
         }
+
+        $this->call([
+            ProcesosSeeder::class,
+            LineasBaseSeeder::class,
+        ]);
     }
 }
