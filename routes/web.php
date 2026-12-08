@@ -6,6 +6,8 @@ use App\Http\Controllers\CanalDigitalController;
 use App\Http\Controllers\CategoriaProcesoController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DocumentoSolicitudController;
+use App\Http\Controllers\IndicadorController;
+use App\Http\Controllers\LineaBaseController;
 use App\Http\Controllers\ProcesoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ReglaEvaluacionController;
@@ -92,6 +94,11 @@ Route::middleware(['auth', 'verified', 'activo'])->group(function () {
     Route::put('reglas/{grupo}', [ReglaEvaluacionController::class, 'update'])->name('reglas.update');
     Route::patch('reglas/{grupo}/toggle', [ReglaEvaluacionController::class, 'toggle'])->name('reglas.toggle');
     Route::delete('reglas/{grupo}', [ReglaEvaluacionController::class, 'destroy'])->name('reglas.destroy');
+
+    // Módulo 6: Indicadores y Líneas Base
+    Route::get('indicadores', [IndicadorController::class, 'index'])->name('indicadores.index');
+    Route::post('indicadores/recalcular', [IndicadorController::class, 'recalcular'])->name('indicadores.recalcular');
+    Route::put('lineas-base/{lineaBase}', [LineaBaseController::class, 'update'])->name('lineas-base.update');
 });
 
 require __DIR__.'/settings.php';

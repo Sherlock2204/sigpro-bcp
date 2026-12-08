@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart3,
     CheckSquare,
     ContactRound,
     CreditCard,
@@ -87,6 +88,15 @@ export function AppSidebar() {
                       title: 'Procesos',
                       href: '/procesos',
                       icon: GitBranch,
+                  },
+              ]
+            : []),
+        ...(can('indicadores.ver')
+            ? [
+                  {
+                      title: 'Indicadores',
+                      href: '/indicadores',
+                      icon: BarChart3,
                   },
               ]
             : []),
