@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import { Landmark } from 'lucide-react';
 import { DemoBanner } from '@/components/demo-banner';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -20,9 +20,12 @@ export default function AuthSimpleLayout({
                                 href={home()}
                                 className="flex flex-col items-center gap-2 font-medium"
                             >
-                                <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                    <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
+                                <div className="mb-1 flex size-11 items-center justify-center rounded-xl bg-[#002A8D] text-white shadow-sm">
+                                    <Landmark className="size-6 text-[#FF7800]" />
                                 </div>
+                                <span className="text-xs font-bold tracking-wide text-[#002A8D] dark:text-blue-300">
+                                    SIGPRO-BCP
+                                </span>
                                 <span className="sr-only">{title}</span>
                             </Link>
 

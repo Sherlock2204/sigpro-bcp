@@ -8,6 +8,14 @@ declare module '@inertiajs/core' {
             demo: {
                 activo: boolean;
             };
+            flash?: {
+                success?: string | null;
+                error?: string | null;
+            };
+            contadores?: {
+                actividades_vencidas: number;
+                aprobaciones_pendientes?: number;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };
